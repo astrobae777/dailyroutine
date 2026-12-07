@@ -215,10 +215,10 @@
     </style>
 </head>
 
-<body class="min-h-screen flex items-center justify-center p-3">
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-3">
 
-    <!-- WHITE PASTEL DAILY ROUTINE CARD -->
-    <div class="w-full max-w-2xl routine-sheet rounded-2xl p-4 sm:p-5">
+    <!-- WHITE PASTEL DAILY ROUTINE CARD (Wider for 2-column Notion layout) -->
+    <div class="w-full max-w-full routine-sheet rounded-2xl p-4 sm:p-5">
 
         <!-- FULL-COLOURED TOP BANNER -->
         <div class="colored-header-banner rounded-xl px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-2 text-white">
@@ -261,7 +261,7 @@
             <div id="matrix-table" class="min-w-max">
                 <!-- Header row: Routine label on left + Day 1..N in one line -->
                 <div id="days-header-row" class="flex items-center mb-1.5">
-                    <div class="sticky-routine-col w-48 sm:w-56 pr-3 text-[10px] font-semibold uppercase tracking-wider shrink-0" style="color: var(--text-muted);">
+                    <div class="sticky-routine-col w-52 sm:w-64 md:w-72 pr-3 text-[10px] font-semibold uppercase tracking-wider shrink-0" style="color: var(--text-muted);">
                         Routine
                     </div>
                     <div id="day-numbers-line" class="flex items-center gap-1"></div>
@@ -395,7 +395,7 @@
 
                 // Left routine title cell with inline edit and calculated percentage
                 const leftCell = document.createElement('div');
-                leftCell.className = 'sticky-routine-col w-48 sm:w-56 pr-3 py-1 flex items-center justify-between gap-1.5 shrink-0';
+                leftCell.className = 'sticky-routine-col w-52 sm:w-64 md:w-72 pr-3 py-1 flex items-center justify-between gap-1.5 shrink-0';
 
                 if (editingRoutineId === routine.id) {
                     leftCell.innerHTML = `
