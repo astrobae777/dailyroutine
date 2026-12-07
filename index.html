@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Daily Routine Widget</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        html, body {
+            background: transparent !important;
+            background-color: transparent !important;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :root {
+            /* Default: Soft Pastel Blush */
+            --card-bg: #FFFFFF;
+            --header-bg: linear-gradient(135deg, #D996AA 0%, #C27B91 100%);
+            --pastel-soft: #FBF4F6;
+            --pastel-check: #E9C6D0;
+            --pastel-check-text: #4F2D37;
+            --pastel-border: #EFE2E6;
+            --today-ring: #C98A9D;
+            --text-main: #2E2628;
+            --text-muted: #7D6D72;
+            --text-accent: #7A4B59;
+        }
+
+        [data-theme="sage"] {
+            --header-bg: linear-gradient(135deg, #8FB08E 0%, #739672 100%);
+            --pastel-soft: #F3F8F3;
+            --pastel-check: #C4DCC3;
+            --pastel-check-text: #274226;
+            --pastel-border: #DFECE0;
+            --today-ring: #7EA37D;
+            --text-main: #232B23;
+            --text-muted: #647364;
+            --text-accent: #456644;
+        }
+
+        [data-theme="lavender"] {
+            --header-bg: linear-gradient(135deg, #A392CC 0%, #8673B3 100%);
+            --pastel-soft: #F6F4FB;
+            --pastel-check: #D5C9EE;
+            --pastel-check-text: #392B59;
+            --pastel-border: #E4DFEF;
+            --today-ring: #9B88C7;
+            --text-main: #262230;
+            --text-muted: #6B647D;
+            --text-accent: #5A4882;
+        }
+
+        [data-theme="peach"] {
+            --header-bg: linear-gradient(135deg, #D69B85 0%, #BA7E68 100%);
+            --pastel-soft: #FCF6F2;
+            --pastel-check: #F2CFC0;
+            --pastel-check-text: #543022;
+            --pastel-border: #F2E3DC;
+            --today-ring: #D4937A;
+            --text-main: #2E2522;
+            --text-muted: #7A6862;
+            --text-accent: #824D39;
+        }
+
+        [data-theme="sky"] {
+            --header-bg: linear-gradient(135deg, #88B0D1 0%, #6A94B8 100%);
+            --pastel-soft: #F3F8FC;
+            --pastel-check: #C3DDF2;
+            --pastel-check-text: #23425C;
+            --pastel-border: #DFECF7;
+            --today-ring: #7DA8CC;
+            --text-main: #212930;
+            --text-muted: #61707D;
+            --text-accent: #416787;
+        }
+
+        body {
+            color: var(--text-main);
+        }
+
+        .serif-title {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .routine-sheet {
+            background-color: var(--card-bg);
+            border: 1px solid var(--pastel-border);
+            box-shadow: 0 8px 24px -10px rgba(30, 24, 26, 0.08);
+        }
+
+        .colored-header-banner {
+            background: var(--header-bg);
+            box-shadow: 0 6px 18px -8px rgba(30, 24, 26, 0.22);
+            transition: background 0.3s ease;
+        }
+
+        .matrix-scroll {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--pastel-border) transparent;
+        }
+
+        .matrix-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .matrix-scroll::-webkit-scrollbar-thumb {
+            background-color: var(--pastel-border);
+            border-radius: 9999px;
+        }
+
+        .sticky-routine-col {
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            background-color: var(--card-bg);
+            box-shadow: 4px 0 10px -8px rgba(0, 0, 0, 0.12);
+        }
+
+        .day-box {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            border: 1px solid var(--pastel-border);
+            background-color: #FFFFFF;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .day-box:hover {
+            background-color: var(--pastel-soft);
+            border-color: var(--today-ring);
+        }
+
+        .day-box:active {
+            transform: scale(0.94);
+        }
+
+        .day-box.is-today {
+            border: 1.5px solid var(--today-ring);
+            font-weight: 700;
+        }
+
+        .day-box.is-checked {
+            background-color: var(--pastel-check);
+            border-color: var(--pastel-check);
+            color: var(--pastel-check-text);
+            font-weight: 700;
+        }
+
+        .day-header-cell {
+            width: 26px;
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding-bottom: 4px;
+            border-radius: 6px;
+        }
+
+        .day-header-cell.is-today {
+            background-color: var(--pastel-soft);
+            color: var(--text-accent);
+            font-weight: 700;
+            border: 1px solid var(--pastel-border);
+        }
+
+        .pct-badge {
+            background-color: var(--pastel-soft);
+            color: var(--text-accent);
+            border: 1px solid var(--pastel-border);
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            flex-shrink: 0;
+        }
+
+        @keyframes heartFloat {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) translate(0, 0) scale(0.7);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) translate(var(--hx, 0px), var(--hy, -46px)) scale(1.25);
+            }
+        }
+
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-size: 13px;
+            line-height: 1;
+            animation: heartFloat 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-3">
+
+    <!-- WHITE PASTEL DAILY ROUTINE CARD -->
+    <div class="w-full max-w-2xl routine-sheet rounded-2xl p-4 sm:p-5">
+
+        <!-- FULL-COLOURED TOP BANNER -->
+        <div class="colored-header-banner rounded-xl px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-2 text-white">
+            <div class="flex items-baseline gap-2.5">
+                <h1 class="serif-title text-2xl font-semibold tracking-tight leading-none text-white">
+                    Daily <span class="italic font-normal text-white/95">Routine</span>
+                </h1>
+                <span id="month-year-label" class="text-[10px] font-semibold uppercase tracking-wider text-white/85">
+                    DECEMBER 2026
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="hide-past-btn" onclick="toggleHidePastDays()" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition-colors" title="Hide past days before today">
+                    Hide Past
+                </button>
+                <button type="button" onclick="scrollToToday(true)" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition-colors" title="Center on today's date">
+                    Today (<span id="today-num-btn">7</span>)
+                </button>
+                <button type="button" onclick="resetMonthCheckmarks()" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition-colors" title="Reset all checkmarks for this month">
+                    Reset
+                </button>
+                <button type="button" onclick="toggleThemeBar()" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition-colors" title="Switch soft pastel accent">
+                    Pastel
+                </button>
+            </div>
+        </div>
+
+        <!-- SOFT PASTEL ACCENT SWITCHER -->
+        <div id="pastel-bar" class="hidden mb-3 p-2 rounded-xl border border-[var(--pastel-border)] flex flex-wrap items-center gap-1.5" style="background-color: var(--pastel-soft);">
+            <button type="button" onclick="setPastelTheme('blush')" class="px-2 py-0.5 rounded-md bg-white text-[10px] font-semibold border border-[#EFE2E6] text-[#5C3A45]">Blush</button>
+            <button type="button" onclick="setPastelTheme('sage')" class="px-2 py-0.5 rounded-md bg-white text-[10px] font-semibold border border-[#DFECE0] text-[#355234]">Sage</button>
+            <button type="button" onclick="setPastelTheme('lavender')" class="px-2 py-0.5 rounded-md bg-white text-[10px] font-semibold border border-[#E4DFEF] text-[#493A6B]">Lavender</button>
+            <button type="button" onclick="setPastelTheme('peach')" class="px-2 py-0.5 rounded-md bg-white text-[10px] font-semibold border border-[#F2E3DC] text-[#693F2F]">Peach</button>
+            <button type="button" onclick="setPastelTheme('sky')" class="px-2 py-0.5 rounded-md bg-white text-[10px] font-semibold border border-[#DFECF7] text-[#335470]">Powder Blue</button>
+        </div>
+
+        <!-- ROUTINES ON THE LEFT + DATES IN ONE LINE ON THE RIGHT -->
+        <div id="matrix-scroll" class="matrix-scroll">
+            <div id="matrix-table" class="min-w-max">
+                <!-- Header row: Routine label on left + Day 1..N in one line -->
+                <div id="days-header-row" class="flex items-center mb-1.5">
+                    <div class="sticky-routine-col w-48 sm:w-56 pr-3 text-[10px] font-semibold uppercase tracking-wider shrink-0" style="color: var(--text-muted);">
+                        Routine
+                    </div>
+                    <div id="day-numbers-line" class="flex items-center gap-1"></div>
+                </div>
+
+                <!-- Routine rows -->
+                <div id="routine-rows-container" class="flex flex-col gap-1.5"></div>
+            </div>
+        </div>
+
+        <!-- SIMPLE ADD ROUTINE INPUT AT BOTTOM -->
+        <div class="mt-3.5 pt-3 border-t border-[var(--pastel-border)] flex items-center gap-2">
+            <input type="text" id="new-routine-input" onkeydown="if(event.key==='Enter') addRoutine()" placeholder="Add a daily routine..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-[var(--pastel-border)] bg-white text-xs focus:outline-none">
+            <button type="button" onclick="addRoutine()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--pastel-border)] transition-colors shrink-0" style="background-color: var(--pastel-soft); color: var(--text-accent);">
+                + Add
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Current date info so the month and highlighted "today" column move automatically every day
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth(); // 0-indexed
+        const todayDate = now.getDate(); // 1..31
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const monthStorageKey = `daily_routine_month_${currentYear}_${String(currentMonth + 1).padStart(2, '0')}`;
+
+        let routines = [
+            { id: 'rt_1', title: 'Morning hydration', checkedDays: [] },
+            { id: 'rt_2', title: 'Skincare & SPF', checkedDays: [] },
+            { id: 'rt_3', title: 'Gentle movement', checkedDays: [] },
+            { id: 'rt_4', title: 'Evening wind-down', checkedDays: [] }
+        ];
+
+        let hidePastDays = false;
+        let editingRoutineId = null;
+
+        function getVisibleDays() {
+            const startDay = hidePastDays ? todayDate : 1;
+            const list = [];
+            for (let d = startDay; d <= daysInMonth; d++) {
+                list.push(d);
+            }
+            return list;
+        }
+
+        function initHeaderMeta() {
+            const label = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+            document.getElementById('month-year-label').innerText = label;
+            document.getElementById('today-num-btn').innerText = todayDate;
+        }
+
+        function updateHidePastButton() {
+            const btn = document.getElementById('hide-past-btn');
+            if (!btn) return;
+            if (hidePastDays) {
+                btn.classList.remove('bg-white/15', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-900');
+                btn.innerText = 'Show All Days';
+            } else {
+                btn.classList.remove('bg-white', 'text-gray-900');
+                btn.classList.add('bg-white/15', 'text-white');
+                btn.innerText = 'Hide Past';
+            }
+        }
+
+        function toggleHidePastDays() {
+            hidePastDays = !hidePastDays;
+            updateHidePastButton();
+            renderDaysHeader();
+            renderRoutineRows();
+            saveMonthData();
+            requestAnimationFrame(() => scrollToToday(false));
+        }
+
+        function renderDaysHeader() {
+            const lineEl = document.getElementById('day-numbers-line');
+            lineEl.innerHTML = '';
+            const visibleDays = getVisibleDays();
+
+            visibleDays.forEach((d) => {
+                const cell = document.createElement('div');
+                cell.className = `day-header-cell ${d === todayDate ? 'is-today' : ''}`;
+                cell.dataset.day = d;
+                cell.innerText = d;
+                lineEl.appendChild(cell);
+            });
+        }
+
+        function spawnHeartsEffect(anchorEl) {
+            const hearts = ['♡', '♥', '♡', '♥', '♡'];
+            let x = window.innerWidth / 2;
+            let y = window.innerHeight / 2;
+
+            if (anchorEl) {
+                const rect = anchorEl.getBoundingClientRect();
+                x = rect.left + rect.width / 2;
+                y = rect.top + rect.height / 2;
+            }
+
+            hearts.forEach((symbol, idx) => {
+                const heart = document.createElement('span');
+                heart.className = 'floating-heart';
+                heart.innerText = symbol;
+                heart.style.color = idx % 2 === 0 ? 'var(--text-accent)' : 'var(--today-ring)';
+                heart.style.left = `${x}px`;
+                heart.style.top = `${y}px`;
+                heart.style.setProperty('--hx', `${(idx - 2) * 14 + (Math.random() * 8 - 4)}px`);
+                heart.style.setProperty('--hy', `${-28 - Math.random() * 24}px`);
+
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 900);
+            });
+        }
+
+        function renderRoutineRows() {
+            const container = document.getElementById('routine-rows-container');
+            container.innerHTML = '';
+            const visibleDays = getVisibleDays();
+
+            routines.forEach((routine) => {
+                const validChecked = Array.isArray(routine.checkedDays)
+                    ? routine.checkedDays.filter(d => d >= 1 && d <= daysInMonth)
+                    : [];
+                const pct = Math.round((validChecked.length / daysInMonth) * 100);
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center group';
+
+                // Left routine title cell with inline edit and calculated percentage
+                const leftCell = document.createElement('div');
+                leftCell.className = 'sticky-routine-col w-48 sm:w-56 pr-3 py-1 flex items-center justify-between gap-1.5 shrink-0';
+
+                if (editingRoutineId === routine.id) {
+                    leftCell.innerHTML = `
+                        <div class="flex items-center gap-1 flex-1 min-w-0">
+                            <input type="text" id="edit-routine-input-${routine.id}" onkeydown="if(event.key==='Enter') saveRoutineEdit('${routine.id}')" value="${routine.title.replace(/"/g, '&quot;')}" class="flex-1 min-w-0 px-2 py-0.5 rounded-md border border-[var(--today-ring)] bg-white text-xs focus:outline-none">
+                            <button type="button" onclick="saveRoutineEdit('${routine.id}')" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold" style="background-color: var(--pastel-soft); color: var(--text-accent);">Save</button>
+                        </div>
+                    `;
+                } else {
+                    leftCell.innerHTML = `
+                        <span onclick="startRoutineEdit('${routine.id}')" class="text-xs font-medium truncate cursor-pointer hover:underline" style="color: var(--text-main);" title="Click to modify routine: ${routine.title.replace(/"/g, '&quot;')}">${routine.title}</span>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <span class="pct-badge" title="${validChecked.length} of ${daysInMonth} days">${pct}%</span>
+                            <button type="button" onclick="startRoutineEdit('${routine.id}')" class="opacity-0 group-hover:opacity-75 hover:!opacity-100 text-[10px] px-1 transition-opacity" style="color: var(--text-muted);" title="Modify routine">Edit</button>
+                            <button type="button" onclick="removeRoutine('${routine.id}')" class="opacity-0 group-hover:opacity-75 hover:!opacity-100 text-[10px] px-0.5 transition-opacity" style="color: var(--text-muted);" title="Remove routine">✕</button>
+                        </div>
+                    `;
+                }
+
+                // Single horizontal line of days for this routine
+                const daysStrip = document.createElement('div');
+                daysStrip.className = 'flex items-center gap-1';
+
+                visibleDays.forEach((d) => {
+                    const isChecked = validChecked.includes(d);
+                    const isToday = d === todayDate;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `day-box ${isToday ? 'is-today' : ''} ${isChecked ? 'is-checked' : ''}`;
+                    btn.setAttribute('aria-label', `${routine.title}, day ${d}`);
+                    btn.title = `${routine.title} — Day ${d}`;
+                    btn.innerText = isChecked ? '✓' : '';
+                    btn.onclick = (e) => toggleDayCheck(routine.id, d, e.currentTarget);
+                    daysStrip.appendChild(btn);
+                });
+
+                row.appendChild(leftCell);
+                row.appendChild(daysStrip);
+                container.appendChild(row);
+            });
+        }
+
+        function startRoutineEdit(id) {
+            editingRoutineId = id;
+            renderRoutineRows();
+            requestAnimationFrame(() => {
+                const input = document.getElementById(`edit-routine-input-${id}`);
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            });
+        }
+
+        function saveRoutineEdit(id) {
+            const input = document.getElementById(`edit-routine-input-${id}`);
+            if (!input) return;
+            const nextTitle = input.value.trim();
+            const target = routines.find(r => r.id === id);
+            if (target && nextTitle) {
+                target.title = nextTitle;
+            }
+            editingRoutineId = null;
+            renderRoutineRows();
+            saveMonthData();
+        }
+
+        function toggleDayCheck(routineId, day, anchorEl) {
+            const target = routines.find(r => r.id === routineId);
+            if (!target) return;
+
+            if (!Array.isArray(target.checkedDays)) {
+                target.checkedDays = [];
+            }
+
+            const idx = target.checkedDays.indexOf(day);
+            let nowChecked = false;
+            if (idx > -1) {
+                target.checkedDays.splice(idx, 1);
+            } else {
+                target.checkedDays.push(day);
+                target.checkedDays.sort((a, b) => a - b);
+                nowChecked = true;
+            }
+
+            renderRoutineRows();
+            if (nowChecked) {
+                const updatedBtn = document.querySelector(`button[aria-label="${CSS.escape(target.title)}, day ${day}"]`) || anchorEl;
+                spawnHeartsEffect(updatedBtn);
+            }
+            saveMonthData();
+        }
+
+        function resetMonthCheckmarks() {
+            routines.forEach(r => {
+                r.checkedDays = [];
+            });
+            renderRoutineRows();
+            saveMonthData();
+        }
+
+        function addRoutine() {
+            const input = document.getElementById('new-routine-input');
+            const title = input.value.trim();
+            if (!title) return;
+
+            routines.push({
+                id: 'rt_' + Date.now(),
+                title,
+                checkedDays: []
+            });
+
+            input.value = '';
+            renderRoutineRows();
+            saveMonthData();
+        }
+
+        function removeRoutine(id) {
+            routines = routines.filter(r => r.id !== id);
+            renderRoutineRows();
+            saveMonthData();
+        }
+
+        // Moves the horizontal date strip to keep today's date comfortably visible
+        function scrollToToday(smooth = false) {
+            const scrollContainer = document.getElementById('matrix-scroll');
+            const todayHeaderCell = document.querySelector(`.day-header-cell[data-day="${todayDate}"]`);
+            if (!scrollContainer || !todayHeaderCell) return;
+
+            const stickyWidth = document.querySelector('.sticky-routine-col')?.offsetWidth || 170;
+            const targetLeft = Math.max(
+                0,
+                todayHeaderCell.offsetLeft - stickyWidth - Math.max(16, (scrollContainer.clientWidth - stickyWidth) * 0.35)
+            );
+
+            scrollContainer.scrollTo({
+                left: targetLeft,
+                behavior: smooth ? 'smooth' : 'auto'
+            });
+        }
+
+        function toggleThemeBar() {
+            document.getElementById('pastel-bar').classList.toggle('hidden');
+        }
+
+        function setPastelTheme(themeName) {
+            const root = document.documentElement;
+            if (themeName === 'blush') {
+                root.removeAttribute('data-theme');
+            } else {
+                root.setAttribute('data-theme', themeName);
+            }
+            try {
+                localStorage.setItem('monthly_daily_routine_pastel', themeName);
+            } catch (e) {}
+            document.getElementById('pastel-bar').classList.add('hidden');
+        }
+
+        function saveMonthData() {
+            try {
+                // Save current month's checkmarks and keep routine titles across months
+                const titlesOnly = routines.map(r => ({ id: r.id, title: r.title }));
+                localStorage.setItem('monthly_daily_routine_titles', JSON.stringify(titlesOnly));
+                localStorage.setItem('monthly_daily_routine_hide_past', JSON.stringify(hidePastDays));
+
+                const checksMap = {};
+                routines.forEach(r => {
+                    checksMap[r.id] = r.checkedDays || [];
+                });
+                localStorage.setItem(monthStorageKey, JSON.stringify(checksMap));
+            } catch (e) {}
+        }
+
+        function loadMonthData() {
+            try {
+                const savedPastel = localStorage.getItem('monthly_daily_routine_pastel');
+                if (savedPastel) {
+                    setPastelTheme(savedPastel);
+                }
+
+                const savedHidePast = localStorage.getItem('monthly_daily_routine_hide_past');
+                if (savedHidePast !== null) {
+                    hidePastDays = JSON.parse(savedHidePast) === true;
+                }
+                updateHidePastButton();
+
+                const savedTitlesRaw = localStorage.getItem('monthly_daily_routine_titles');
+                if (savedTitlesRaw) {
+                    const parsedTitles = JSON.parse(savedTitlesRaw);
+                    if (Array.isArray(parsedTitles) && parsedTitles.length > 0) {
+                        routines = parsedTitles.map(item => ({
+                            id: item.id,
+                            title: item.title,
+                            checkedDays: []
+                        }));
+                    }
+                }
+
+                const monthChecksRaw = localStorage.getItem(monthStorageKey);
+                if (monthChecksRaw) {
+                    const checksMap = JSON.parse(monthChecksRaw);
+                    if (checksMap && typeof checksMap === 'object') {
+                        routines.forEach(r => {
+                            if (Array.isArray(checksMap[r.id])) {
+                                r.checkedDays = checksMap[r.id].filter(d => d >= 1 && d <= daysInMonth);
+                            }
+                        });
+                    }
+                }
+            } catch (e) {}
+        }
+
+        window.onload = function() {
+            initHeaderMeta();
+            loadMonthData();
+            renderDaysHeader();
+            renderRoutineRows();
+            requestAnimationFrame(() => scrollToToday(false));
+        };
+    </script>
+</body>
+</html>
